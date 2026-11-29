@@ -89,12 +89,12 @@
       ]
     },
     {
-      "title": "Mistral Le Chat / Vibe im Web",
-      "body": "Mistral nennt Le Chat jetzt „Vibe“; nutze Work im Web unter chat.mistral.ai. Die MCP-Anleitung verlangt Administratorrechte; bei Free, Pro und Student ist der Kontoinhaber standardmäßig Administrator.",
+      "title": "Mistral Vibe Work im Web",
+      "body": "Nutze Mistral Vibe Work im Web unter chat.mistral.ai. Die MCP-Anleitung verlangt Administratorrechte; bei Free, Pro und Student ist der Kontoinhaber standardmäßig Administrator.",
       "notice": "Anleitung unvollständig: Anbieterverbindung und Screenshots müssen noch geprüft werden.",
       "links": [
         [
-          "Mistral Le Chat / Vibe",
+          "Mistral Vibe Work",
           "https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors"
         ]
       ],
@@ -149,7 +149,7 @@
           "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
         ],
         [
-          "Mistral Le Chat / Vibe",
+          "Mistral Vibe Work",
           "https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors"
         ],
         [

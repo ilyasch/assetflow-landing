@@ -89,12 +89,12 @@
       ]
     },
     {
-      "title": "Mistral Le Chat / Vibe على الويب",
-      "body": "أصبحت Mistral تسمي Le Chat باسم Vibe؛ استخدم تجربة Work على الويب في chat.mistral.ai. تتطلب وثائق MCP مسؤولًا؛ ويكون مالك حساب Free أوPro أوStudent مسؤولًا افتراضيًا.",
+      "title": "Mistral Vibe Work على الويب",
+      "body": "استخدم Mistral Vibe Work على الويب في chat.mistral.ai. تتطلب وثائق MCP مسؤولًا؛ ويكون مالك حساب Free أوPro أوStudent مسؤولًا افتراضيًا.",
       "notice": "الشرح غير مكتمل: اتصال المزوّد ولقطات الشاشة بانتظار التحقق.",
       "links": [
         [
-          "Mistral Le Chat / Vibe",
+          "Mistral Vibe Work",
           "https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors"
         ]
       ],
@@ -149,7 +149,7 @@
           "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
         ],
         [
-          "Mistral Le Chat / Vibe",
+          "Mistral Vibe Work",
           "https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors"
         ],
         [

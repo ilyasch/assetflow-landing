@@ -75,7 +75,7 @@
 > with 91 sitemap entries and 2,640 local references. Changes remain uncommitted.
 
 > Latest focused refinements: provider examples now have transparent backgrounds
-> and include ChatGPT, Claude, Mistral Vibe (Le Chat), Codex CLI and custom tools
+> and include ChatGPT, Claude, Mistral Vibe, Codex CLI and custom tools
 > with compatible remote MCP clients. Per-provider/account availability remains
 > explicit. The selected edition table omits the repeated visual header row,
 > retaining the semantic header cells and the complete no-script comparison.
@@ -157,7 +157,7 @@ Account tiers and controls can change; recheck before completing screenshots.
 | --- | --- | --- |
 | ChatGPT web | [Connecting custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) | Current Plugins flow, legacy Apps flow, Business/Enterprise/Edu workspace permissions, Pro read/fetch. No Plus/Free support promise. The available browser session initially showed Log in. Authorization, account tier and tool results unverified. |
 | Claude web | [Custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) | Remote MCP, Free limited to one custom connector, paid and managed-plan controls. Customize → Connectors; OAuth identity choices depend on server requirements. Initial session was at login. Account-specific options and authorization unverified. |
-| Mistral Le Chat / Vibe web | [MCP Connectors](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors), [name change](https://help.mistral.ai/en/articles/682992-le-chat-is-now-vibe) | Web Work, administrator requirement; Free/Pro/Student owners are administrators by default. Connectors → Add Connector → Custom MCP Connector. The initial session required sign-in and subsequently showed a terms dialog. No terms accepted. Account-specific connection and OAuth unverified. |
+| Mistral Vibe Work web | [MCP Connectors](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors) | Web Work, administrator requirement; Free/Pro/Student owners are administrators by default. Connectors → Add Connector → Custom MCP Connector. The initial session required sign-in and subsequently showed a terms dialog. No terms accepted. Account-specific connection and OAuth unverified. |
 | Codex CLI | [MCP CLI documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), [account availability](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) | Streamable HTTP/OAuth, add/login/list/logout/remove commands. CLI model access is separate from connector authorization and Cloud availability. Installed CLI is 0.169.0; version and MCP help/add help checked. No endpoint/client configured or login attempted. |
 
 ## Screenshot coverage
