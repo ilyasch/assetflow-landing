@@ -53,8 +53,8 @@
     },
     {
       "title": "ChatGPT web",
+      "assistantProvider": "chatgpt",
       "body": "Para ChatGPT web, OpenAI documenta Business y Enterprise/Edu según los permisos del espacio de trabajo, y conexiones Pro personalizadas de lectura/consulta. No presupongas acceso con Plus o Free.",
-      "notice": "Guía incompleta: conexión al proveedor y capturas pendientes de verificación.",
       "links": [
         [
           "ChatGPT web",
@@ -62,18 +62,18 @@
         ]
       ],
       "steps": [
-        "Abre Plugins → + → Add custom MCP server, introduce nombre y endpoint HTTPS y configura OAuth.",
-        "Revisa el aviso, crea el plugin y comprueba sus herramientas.",
-        "En un chat nuevo escribe @ y selecciónalo.",
-        "Algunas cuentas anteriores muestran Settings → Apps → Create.",
-        "Puede hacer falta autorización administrativa.",
-        "El recorrido My AssetsFlow y las capturas siguen sin verificar."
-      ]
+        "En Plugins, elige + y después Add custom MCP server. Ponle el nombre My AssetsFlow, pega la URL y elige OAuth con Client ID Metadata Document (CIMD). Crea el plugin y selecciónalo en un chat nuevo. Si falta la opción, revisa los permisos del espacio de trabajo.",
+        "Termina de iniciar sesión desde el asistente y aprueba el acceso de lectura en My AssetsFlow.",
+        "Vuelve a Ajustes → Conexiones de IA externa para comprobar la conexión."
+      ],
+      "manualAction": "Crear un plugin",
+      "marketplaceAction": "Abrir ficha del plugin",
+      "marketplacePending": "En preparación"
     },
     {
       "title": "Claude web",
+      "assistantProvider": "claude",
       "body": "Para Claude web, Anthropic enumera Free (un conector personalizado), Pro, Max, Ultra, Team y Enterprise. En espacios gestionados debe añadirlo un propietario o administrador autorizado.",
-      "notice": "Guía incompleta: conexión al proveedor y capturas pendientes de verificación.",
       "links": [
         [
           "Claude web",
@@ -81,17 +81,18 @@
         ]
       ],
       "steps": [
-        "Abre Customize → Connectors y añade un conector web personalizado.",
-        "Introduce nombre y endpoint completo, revisa la autenticación e inicia sesión con OAuth.",
-        "Usa solo la identidad de cliente documentada por My AssetsFlow; no inventes credenciales.",
-        "Conecta la entrada y actívala desde + → Connectors en el chat.",
-        "Las opciones de autorización My AssetsFlow, el flujo completo y las capturas están pendientes."
-      ]
+        "En Connectors, elige Add custom connector. Pega la URL, selecciona OAuth y Claude’s OAuth client (CIMD) y conéctate. Activa My AssetsFlow en el menú + del chat. En un espacio gestionado, es posible que un propietario o administrador deba añadirlo primero.",
+        "Termina de iniciar sesión desde el asistente y aprueba el acceso de lectura en My AssetsFlow.",
+        "Vuelve a Ajustes → Conexiones de IA externa para comprobar la conexión."
+      ],
+      "manualAction": "Añadir un conector personalizado",
+      "marketplaceAction": "Abrir en el directorio de conectores",
+      "marketplacePending": "En preparación"
     },
     {
       "title": "Mistral Vibe Work web",
+      "assistantProvider": "mistral",
       "body": "Usa Mistral Vibe Work en la web en chat.mistral.ai. Su documentación MCP requiere un administrador; en Free, Pro y Student el titular lo es por defecto.",
-      "notice": "Guía incompleta: conexión al proveedor y capturas pendientes de verificación.",
       "links": [
         [
           "Mistral Vibe Work",
@@ -99,18 +100,22 @@
         ]
       ],
       "steps": [
-        "Abre Connectors → + Add Connector → Custom MCP Connector.",
-        "Usa un nombre sin espacios, como myassetsflow, y el endpoint completo facilitado.",
-        "Elige Connect y completa OAuth.",
-        "Activa el conector desde + o / → Tools.",
-        "Los controles de la cuenta, la autorización My AssetsFlow y las capturas siguen sin verificar."
-      ]
+        "En Connectors, elige Add connector → Custom MCP Connector. Usa el nombre MyAssetsFlow y pega la URL. Confirma que Vibe detecte OAuth 2.1, conéctate y selecciona Try now. Si no puedes añadir conectores, consulta al administrador del espacio.",
+        "Termina de iniciar sesión desde el asistente y aprueba el acceso de lectura en My AssetsFlow.",
+        "Vuelve a Ajustes → Conexiones de IA externa para comprobar la conexión."
+      ],
+      "manualAction": "Abrir Vibe Work"
     },
     {
       "title": "Codex CLI",
+      "assistantProvider": "codex",
       "body": "Usa Codex CLI instalado y autenticado con soporte Streamable HTTP y OAuth; puede haber restricciones MCP de la organización. El acceso a modelos requiere una cuenta ChatGPT apta o facturación API compatible, aparte de autorizar My AssetsFlow. OpenAI incluye Codex en los planes ChatGPT, también Free y Go, con límites según el plan. El acceso CLI es distinto de Codex Cloud.",
       "notice": "Guía incompleta: conexión al proveedor y capturas pendientes de verificación.",
       "links": [
+        [
+          "Codex CLI · My AssetsFlow",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#codex-cli"
+        ],
         [
           "Codex CLI",
           "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
@@ -159,6 +164,42 @@
         [
           "Codex",
           "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"
+        ]
+      ]
+    },
+    {
+      "title": "Asistentes de línea de comandos",
+      "body": "Elige tu cliente para ver los comandos o la configuración. Tras dar el consentimiento en el navegador, activa My AssetsFlow y pide un activo que hayas compartido.",
+      "links": [
+        [
+          "Codex CLI",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#codex-cli"
+        ],
+        [
+          "Claude Code",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#claude-code"
+        ],
+        [
+          "Cursor CLI",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#cursor-cli"
+        ],
+        [
+          "GitHub Copilot CLI",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#github-copilot-cli"
+        ],
+        [
+          "OpenCode",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#opencode"
+        ]
+      ]
+    },
+    {
+      "title": "Asistente personalizado",
+      "body": "Tu asistente necesita MCP remoto mediante Streamable HTTP y OAuth en el navegador. Envíanos el nombre del cliente y su documentación para que podamos revisar la compatibilidad.",
+      "links": [
+        [
+          "Configuración completa y solución de problemas",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#custom-assistant"
         ]
       ]
     }

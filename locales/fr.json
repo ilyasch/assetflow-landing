@@ -623,6 +623,7 @@
     "scroll": "Choisissez une édition pour découvrir ses détails."
   },
   "preferredAI": {
+    "guide": "Connectez votre assistant IA",
     "title": "Votre IA préférée. Vos biens, organisés.",
     "lead": "Continuez à utiliser vos assistants et agents pendant que My AssetsFlow organise les informations de vos biens. Connectez un assistant comme ChatGPT ou Claude aux biens de votre choix.",
     "assets": "Vos biens organisés",

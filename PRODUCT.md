@@ -45,8 +45,8 @@ keeping provider-specific compatibility conditional. It emphasizes intelligence
 from asset records, explicit consent, selected assets, read-only external access,
 revocation and provider data policies. Agentic work is explained through asking,
 investigating, preparing proposals and reviewing what to confirm; it does not
-promise autonomous external writes. The setup guide is deferred for separate
-review and has no call to action on the AI page. All content and static metadata
+promise autonomous external writes. The preferred-assistants section links to
+the localized setup guide for web, CLI and custom assistants. All content and static metadata
 support the six existing languages and Arabic RTL.
 
 

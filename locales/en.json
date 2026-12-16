@@ -623,6 +623,7 @@
     "scroll": "Choose an edition to explore its details."
   },
   "preferredAI": {
+    "guide": "Connect your AI assistant",
     "title": "Your preferred AI. Your assets, organized.",
     "lead": "Keep using your assistants and agents while My AssetsFlow keeps your asset information organized. Connect an assistant such as ChatGPT or Claude to the assets you choose.",
     "assets": "Your organized assets",

@@ -53,8 +53,8 @@
     },
     {
       "title": "ChatGPT على الويب",
+      "assistantProvider": "chatgpt",
       "body": "بالنسبة إلى ChatGPT على الويب، توثّق OpenAI توفر Business وEnterprise/Edu وفق أذونات مساحة العمل، واتصالات Pro المخصصة للقراءة والاسترجاع. لا تفترض توفرها في Plus أوFree.",
-      "notice": "الشرح غير مكتمل: اتصال المزوّد ولقطات الشاشة بانتظار التحقق.",
       "links": [
         [
           "ChatGPT web",
@@ -62,18 +62,18 @@
         ]
       ],
       "steps": [
-        "افتح Plugins ثم + ثم Add custom MCP server، وأدخل الاسم وعنوان HTTPS المقدم واضبط OAuth.",
-        "راجع التحذير وأنشئ الإضافة وتحقق من الأدوات.",
-        "اكتب @ في محادثة جديدة واختر الإضافة.",
-        "قد تعرض الحسابات الأقدم Settings ثم Apps ثم Create.",
-        "قد تحتاج إلى إذن المسؤول.",
-        "مسار My AssetsFlow ولقطات الشاشة لم يتم التحقق منهما بعد."
-      ]
+        "في Plugins اختر + ثم Add custom MCP server. سمّه My AssetsFlow والصق رابط الخادم واختر OAuth مع Client ID Metadata Document (CIMD). أنشئ الإضافة واخترها في محادثة جديدة. إن لم يظهر الخيار، تحقق من أذونات مساحة العمل.",
+        "أكمل تسجيل الدخول من مساعدك ووافق على الوصول للقراءة في My AssetsFlow.",
+        "ارجع إلى الإعدادات ← اتصالات الذكاء الاصطناعي الخارجية للتحقق من الاتصال."
+      ],
+      "manualAction": "إنشاء إضافة",
+      "marketplaceAction": "فتح صفحة الإضافة في المتجر",
+      "marketplacePending": "قيد الإعداد"
     },
     {
       "title": "Claude على الويب",
+      "assistantProvider": "claude",
       "body": "بالنسبة إلى Claude على الويب، تذكر Anthropic خطط Free (موصل مخصص واحد) وPro وMax وUltra وTeam وEnterprise. في المساحات المُدارة يجب أن يضيف الموصل مالك أو مسؤول مخوّل.",
-      "notice": "الشرح غير مكتمل: اتصال المزوّد ولقطات الشاشة بانتظار التحقق.",
       "links": [
         [
           "Claude web",
@@ -81,17 +81,18 @@
         ]
       ],
       "steps": [
-        "افتح Customize ثم Connectors وأضف موصل ويب مخصصًا.",
-        "أدخل الاسم والعنوان الكامل وراجع المصادقة وسجّل الدخول عبر OAuth.",
-        "استخدم فقط هوية العميل الموثقة من My AssetsFlow ولا تخمّن بياناته.",
-        "اتصل بالموصل وفعّله من + ثم Connectors في المحادثة.",
-        "خيارات تفويض My AssetsFlow والمسار المكتمل واللقطات ما زالت بانتظار التحقق."
-      ]
+        "في Connectors اختر Add custom connector. الصق الرابط واختر OAuth ثم Claude’s OAuth client (CIMD) وأكمل الربط. فعّل My AssetsFlow من قائمة + في المحادثة. قد يحتاج المالك أو المسؤول إلى إضافة الموصل أولًا في مساحة العمل المُدارة.",
+        "أكمل تسجيل الدخول من مساعدك ووافق على الوصول للقراءة في My AssetsFlow.",
+        "ارجع إلى الإعدادات ← اتصالات الذكاء الاصطناعي الخارجية للتحقق من الاتصال."
+      ],
+      "manualAction": "إضافة موصل مخصص",
+      "marketplaceAction": "فتح صفحة الإضافة في دليل الموصلات",
+      "marketplacePending": "قيد الإعداد"
     },
     {
       "title": "Mistral Vibe Work على الويب",
+      "assistantProvider": "mistral",
       "body": "استخدم Mistral Vibe Work على الويب في chat.mistral.ai. تتطلب وثائق MCP مسؤولًا؛ ويكون مالك حساب Free أوPro أوStudent مسؤولًا افتراضيًا.",
-      "notice": "الشرح غير مكتمل: اتصال المزوّد ولقطات الشاشة بانتظار التحقق.",
       "links": [
         [
           "Mistral Vibe Work",
@@ -99,18 +100,22 @@
         ]
       ],
       "steps": [
-        "افتح Connectors ثم + Add Connector ثم Custom MCP Connector.",
-        "استخدم اسمًا بلا مسافات مثل myassetsflow والعنوان الكامل المقدم.",
-        "اختر Connect وأكمل OAuth المكتشف.",
-        "فعّل الموصل من + أو / ثم Tools.",
-        "توفر الخيارات في الحساب وتفويض My AssetsFlow واللقطات لم يتم التحقق منها بعد."
-      ]
+        "في Connectors اختر Add connector ثم Custom MCP Connector. سمّه MyAssetsFlow والصق الرابط. تأكد من اكتشاف OAuth 2.1 ثم اربط الموصل واختر Try now. راجع مسؤول مساحة العمل إذا كانت الإضافة مقيّدة.",
+        "أكمل تسجيل الدخول من مساعدك ووافق على الوصول للقراءة في My AssetsFlow.",
+        "ارجع إلى الإعدادات ← اتصالات الذكاء الاصطناعي الخارجية للتحقق من الاتصال."
+      ],
+      "manualAction": "فتح Vibe Work"
     },
     {
       "title": "Codex CLI",
+      "assistantProvider": "codex",
       "body": "استخدم Codex CLI مثبتًا ومسجل الدخول مع دعم Streamable HTTP وOAuth؛ قد تفرض المؤسسة قيودًا على MCP. يتطلب الوصول إلى النماذج حساب ChatGPT مؤهلًا أو فوترة API مدعومة، بصورة منفصلة عن تفويض My AssetsFlow. تتيح OpenAI خدمة Codex عبر خطط ChatGPT بما فيها Free وGo، مع حدود حسب الخطة. يختلف توفر CLI عن توفر Codex Cloud.",
       "notice": "الشرح غير مكتمل: اتصال المزوّد ولقطات الشاشة بانتظار التحقق.",
       "links": [
+        [
+          "Codex CLI · My AssetsFlow",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#codex-cli"
+        ],
         [
           "Codex CLI",
           "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
@@ -159,6 +164,42 @@
         [
           "Codex",
           "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"
+        ]
+      ]
+    },
+    {
+      "title": "مساعدو سطر الأوامر",
+      "body": "اختر العميل الذي تستخدمه لعرض الأوامر أو الإعدادات. بعد الموافقة في المتصفح، فعّل My AssetsFlow واطلب عرض أصل شاركته.",
+      "links": [
+        [
+          "Codex CLI",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#codex-cli"
+        ],
+        [
+          "Claude Code",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#claude-code"
+        ],
+        [
+          "Cursor CLI",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#cursor-cli"
+        ],
+        [
+          "GitHub Copilot CLI",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#github-copilot-cli"
+        ],
+        [
+          "OpenCode",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#opencode"
+        ]
+      ]
+    },
+    {
+      "title": "مساعد مخصص",
+      "body": "يحتاج المساعد إلى دعم MCP البعيد عبر Streamable HTTP وOAuth في المتصفح. أرسل إلينا اسم العميل ووثائق إعداده لنتحقق من توافقه.",
+      "links": [
+        [
+          "الإعداد الكامل وحل المشكلات",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#custom-assistant"
         ]
       ]
     }

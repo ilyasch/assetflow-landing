@@ -3,12 +3,36 @@
 import argparse
 import html
 import json
+import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("en", "it", "de", "es", "fr", "ar")
 SITE = "https://myassetsflow.com"
 LANG_NAMES = {"en": "English", "it": "Italiano", "de": "Deutsch", "es": "Español", "fr": "Français", "ar": "العربية"}
+LISTING_LABEL = {"en": "Open the AssetFlow listing", "it": "Apri la scheda AssetFlow", "de": "AssetFlow-Eintrag öffnen", "es": "Abrir la ficha de AssetFlow", "fr": "Ouvrir la fiche AssetFlow", "ar": "افتح صفحة AssetFlow في الدليل"}
+
+
+LISTING_HOSTS = {"chatgpt": "chatgpt.com", "codex": "chatgpt.com", "claude": "claude.ai", "mistral": "chat.mistral.ai"}
+SETUP_DESTINATIONS = {"chatgpt": "https://chatgpt.com/plugins", "claude": "https://claude.ai/customize/connectors", "mistral": "https://chat.mistral.ai/work"}
+
+
+def verified_listings():
+    listings = json.loads(os.environ.get("MCP_VERIFIED_LISTING_URLS", "").strip() or "{}")
+    if not isinstance(listings, dict):
+        raise ValueError("MCP_VERIFIED_LISTING_URLS must be a JSON object")
+    for provider, destination in listings.items():
+        if not isinstance(destination, str):
+            raise ValueError("An assistant listing URL must be a string")
+        if any(character.isspace() or ord(character) < 32 or character == "\\" for character in destination):
+            raise ValueError("An assistant listing must be a public HTTPS page")
+        url = urlsplit(destination)
+        if (not url.hostname or url.hostname != LISTING_HOSTS.get(provider) or url.scheme != "https"
+                or url.port not in (None, 443) or url.username or url.password or url.query or url.fragment
+                or url.path in ("", "/")):
+            raise ValueError("An assistant listing must be a public HTTPS page")
+    return listings
 
 BREADCRUMBS = {"en": "Breadcrumb", "it": "Percorso", "de": "Brotkrumennavigation", "es": "Ruta de navegación", "fr": "Fil d’Ariane", "ar": "مسار التنقل"}
 SLUGS = ("add-an-asset", "organize-records", "plan-maintenance", "connect-your-ai-assistant")
@@ -69,6 +93,15 @@ def sections(guide):
 
 def render_section(step, index):
     parts = [f'<section id="step-{index+1}"><h2>{esc(step["title"])}</h2>']
+    if step.get("manualAction"):
+        destination = SETUP_DESTINATIONS[step["assistantProvider"]]
+        parts.append(f'<p><a class="btn btn-outline" href="{esc(destination)}">{esc(step["manualAction"])}</a></p>')
+    if step.get("marketplaceAction"):
+        label = esc(step["marketplaceAction"])
+        if step.get("listing"):
+            parts.append(f'<p><a class="btn btn-outline" data-assistant-listing="{esc(step["assistantProvider"])}" href="{esc(step["listing"])}">{label}</a></p>')
+        else:
+            parts.append(f'<p class="guide-notice" data-marketplace-pending="{esc(step["assistantProvider"])}"><strong>{label}</strong> · {esc(step["marketplacePending"])}</p>')
     if step.get("notice"):
         parts.append(f'<p class="guide-notice">{esc(step["notice"])}</p>')
     parts.append(f'<p>{esc(step["body"])}</p>')
@@ -98,6 +131,13 @@ def render(locale, data):
     ui = data["ui"]
     catalog = json.loads((ROOT / "locales" / f"{locale}.json").read_text())
     extra = json.loads((ROOT / "content/guides" / f"{locale}.json").read_text())
+    listings = verified_listings()
+    for section in extra["sections"]:
+        listing = listings.get(section.get("assistantProvider"))
+        if listing and section.get("marketplaceAction"):
+            section["listing"] = listing
+        elif listing:
+            section["links"] = [[LISTING_LABEL[locale], listing], *section.get("links", [])]
     guides = data["guides"] + [[extra["title"], extra["description"], extra["sections"]]]
     rtl = locale == "ar"
     home = f"/{locale}/"
