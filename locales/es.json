@@ -672,6 +672,8 @@
     "agentNavDetail": "Investiga, prepara y revisa"
   },
   "aiStory": {
+    "webAssistants": "Asistentes web",
+    "terminalAssistants": "Asistentes de línea de comandos",
     "mapCaption": "De tus bienes a tu asistente",
     "scope": "Tú eliges el alcance",
     "context": "Contexto organizado de tus bienes",

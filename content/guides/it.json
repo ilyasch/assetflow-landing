@@ -2,14 +2,161 @@
   "slug": "connect-your-ai-assistant",
   "title": "Collega il tuo assistente AI",
   "description": "Usa il tuo assistente per leggere i dettagli dei beni selezionati e le relative attività. Approvi tu l’accesso e gestisci la condivisione in My AssetsFlow.",
-  "sections": [
+  "labels": {
+    "choose": "Scegli il tuo assistente",
+    "verify": "Prova il collegamento",
+    "help": "Risoluzione dei problemi e accesso",
+    "web": "Assistenti web",
+    "terminal": "Assistenti da riga di comando",
+    "url": "URL del server MCP",
+    "ready": "Prima di collegarti"
+  },
+  "quickStart": [
+    {
+      "title": "Condividi un bene",
+      "body": "Modifica un bene in My AssetsFlow e attiva la condivisione con gli assistenti collegati."
+    },
+    {
+      "title": "Approva l’accesso",
+      "body": "Aggiungi My AssetsFlow nell’assistente e approva il permesso di lettura nel browser."
+    }
+  ],
+  "providers": {
+    "chatgpt": {
+      "title": "ChatGPT web",
+      "body": "Per ChatGPT web, OpenAI documenta l’accesso Business ed Enterprise/Edu secondo i permessi dello spazio di lavoro e connessioni personalizzate Pro con lettura/recupero dati. Non presumere l’accesso Plus o Free.",
+      "links": [
+        [
+          "ChatGPT web",
+          "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
+        ],
+        [
+          "Guida completa alla configurazione",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#chatgpt-web"
+        ]
+      ],
+      "steps": [
+        "In Plugins, seleziona + e poi Add custom MCP server. Chiamalo My AssetsFlow, incolla l’URL e scegli OAuth con Client ID Metadata Document (CIMD). Crea il plugin e selezionalo in una nuova chat. Se l’opzione manca, controlla i permessi dell’area di lavoro."
+      ],
+      "manualAction": "Crea un plugin",
+      "marketplaceAction": "Apri la scheda del plugin",
+      "marketplacePending": "In preparazione"
+    },
+    "claude": {
+      "title": "Claude web",
+      "body": "Per Claude web, Anthropic indica Free (un connettore personalizzato), Pro, Max, Ultra, Team ed Enterprise. Negli spazi gestiti serve un proprietario o amministratore autorizzato.",
+      "links": [
+        [
+          "Claude web",
+          "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+        ],
+        [
+          "Guida completa alla configurazione",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#claude-web"
+        ]
+      ],
+      "steps": [
+        "In Connectors, seleziona Add custom connector. Incolla l’URL, scegli OAuth e Claude’s OAuth client (CIMD), quindi collegati. Attiva My AssetsFlow dal menu + della chat. In un’area gestita potrebbe dover aggiungere il connettore un proprietario o amministratore."
+      ],
+      "manualAction": "Aggiungi un connettore personalizzato",
+      "marketplaceAction": "Apri nel catalogo dei connettori",
+      "marketplacePending": "In preparazione"
+    },
+    "mistral": {
+      "title": "Mistral Vibe Work web",
+      "body": "Usa Mistral Vibe Work sul web all’indirizzo chat.mistral.ai. La documentazione MCP richiede un amministratore; per Free, Pro e Student il titolare lo è per impostazione predefinita.",
+      "links": [
+        [
+          "Mistral Vibe Work",
+          "https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors"
+        ],
+        [
+          "Guida completa alla configurazione",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#mistral-vibe-work"
+        ]
+      ],
+      "steps": [
+        "In Connectors, scegli Add connector → Custom MCP Connector. Usa il nome MyAssetsFlow e incolla l’URL. Verifica che Vibe rilevi OAuth 2.1, collegati e seleziona Try now. Se l’aggiunta è limitata, chiedi all’amministratore dell’area."
+      ],
+      "manualAction": "Apri Vibe Work"
+    },
+    "codex-cli": {
+      "title": "Codex CLI",
+      "body": "Esegui entrambi i comandi e usa /mcp in una sessione Codex.",
+      "links": [
+        [
+          "Guida completa alla configurazione",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#codex-cli"
+        ]
+      ]
+    },
+    "claude-code": {
+      "title": "Claude Code",
+      "body": "Esegui entrambi i comandi o accedi da /mcp in Claude Code.",
+      "links": [
+        [
+          "Guida completa alla configurazione",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#claude-code"
+        ]
+      ]
+    },
+    "cursor-cli": {
+      "title": "Cursor CLI",
+      "body": "Aggiungi la voce alla configurazione del progetto o dell’utente. Accedi ed elenca gli strumenti.",
+      "links": [
+        [
+          "Guida completa alla configurazione",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#cursor-cli"
+        ]
+      ]
+    },
+    "github-copilot-cli": {
+      "title": "GitHub Copilot CLI",
+      "body": "Aggiungi la voce a ~/.copilot/mcp-config.json e accedi in una sessione di Copilot CLI.",
+      "links": [
+        [
+          "Guida completa alla configurazione",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#github-copilot-cli"
+        ]
+      ]
+    },
+    "opencode": {
+      "title": "OpenCode",
+      "body": "Esegui questi comandi in OpenCode v2 dal tuo progetto. Aggiungi --global al primo per tutti i progetti.",
+      "links": [
+        [
+          "Guida completa alla configurazione",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#opencode"
+        ]
+      ]
+    },
+    "custom-assistant": {
+      "title": "Assistente personalizzato",
+      "body": "L’assistente deve supportare MCP remoto tramite Streamable HTTP e OAuth nel browser. Inviaci il nome del client e la documentazione per verificare la compatibilità.",
+      "links": [
+        [
+          "Configurazione completa e risoluzione dei problemi",
+          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#custom-assistant"
+        ]
+      ]
+    }
+  },
+  "examples": {
+    "body": "Attiva My AssetsFlow in una nuova chat e chiedi un bene che hai condiviso.",
+    "prompts": [
+      "Elenca i miei beni condivisi",
+      "Quali attività di manutenzione sono in scadenza?",
+      "Riassumi i dettagli registrati della mia auto."
+    ]
+  },
+  "help": [
     {
       "title": "Prima di collegarti",
       "body": "Usa un account autorizzato a gestire la condivisione del bene o della famiglia. Prepara l’account dell’assistente. Usa solo l’endpoint MCP HTTPS pubblico e le istruzioni forniti da My AssetsFlow per il tuo account, senza sostituirli con indirizzi di sviluppo o la pagina iniziale dell’app. Piani, regole aziendali e supporto MCP remoto variano tra fornitori."
     },
     {
       "title": "Abilitare la condivisione dei beni",
-      "body": "Apri un bene esistente, modificalo, controlla l’opzione di condivisione con gli assistenti collegati e salva. Verifica ogni bene prima di autorizzare un assistente. La condivisione vale per tutti gli assistenti collegati, anche per i beni abilitati in seguito; non è una selezione diversa per ciascun assistente. Titoli e checklist delle attività possono contenere dati personali.",
+      "body": "Torna alla modifica del bene, cambia la condivisione con gli assistenti e salva. Disabilitarla blocca nuove letture del bene e delle attività associate. Un nuovo bene abilitato diventa disponibile a tutti gli assistenti collegati. Ripeti la domanda in una nuova conversazione per evitare informazioni conservate in una chat precedente.",
       "screenshots": [
         {
           "alt": "Editor con condivisione agli assistenti attiva per il bene sintetico Test QA.",
@@ -31,107 +178,8 @@
       ]
     },
     {
-      "title": "Collegare e autorizzare",
-      "body": "Aggiungi una connessione MCP remota nell’assistente usando l’endpoint fornito da My AssetsFlow. Scegli l’accesso OAuth documentato. Nella schermata di consenso My AssetsFlow verifica l’identità dell’assistente e l’accesso in lettura prima di approvare esplicitamente. Torna nell’assistente e controlla gli strumenti rilevati. Non incollare password, token o chiavi nella chat. Se mancano istruzioni o opzioni di autorizzazione, fermati e contatta l’assistenza."
-    },
-    {
-      "title": "Fare domande sui tuoi dati",
-      "body": "Seleziona o abilita il connettore in una nuova conversazione e prova questi esempi. Le risposte dipendono da dati e attività registrati, non da ispezioni in tempo reale. Chiedi di segnalare i dati mancanti senza indovinarli. Le scadenze per data o utilizzo possono avere valori residui sconosciuti; le letture registrate non sono telemetria in diretta.",
-      "examples": [
-        "Elenca i miei beni condivisi",
-        "Quali attività di manutenzione sono in scadenza?",
-        "Riassumi i dettagli registrati della mia auto."
-      ]
-    },
-    {
-      "title": "Cambiare i beni condivisi",
-      "body": "Torna alla modifica del bene, cambia la condivisione con gli assistenti e salva. Disabilitarla blocca nuove letture del bene e delle attività associate. Un nuovo bene abilitato diventa disponibile a tutti gli assistenti collegati. Ripeti la domanda in una nuova conversazione per evitare informazioni conservate in una chat precedente."
-    },
-    {
       "title": "Disconnettere o rinnovare l’accesso",
       "body": "In Impostazioni → Connessioni AI esterne trova l’assistente, scegli Disconnetti e conferma. Rimuovi o disconnetti anche la connessione nelle impostazioni dell’assistente. La revoca blocca l’accesso futuro, ma non elimina i dati già conservati dal fornitore. Se la connessione scade, riavviala dall’assistente e rivedi il consenso."
-    },
-    {
-      "title": "ChatGPT web",
-      "assistantProvider": "chatgpt",
-      "body": "Per ChatGPT web, OpenAI documenta l’accesso Business ed Enterprise/Edu secondo i permessi dello spazio di lavoro e connessioni personalizzate Pro con lettura/recupero dati. Non presumere l’accesso Plus o Free.",
-      "links": [
-        [
-          "ChatGPT web",
-          "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
-        ]
-      ],
-      "steps": [
-        "In Plugins, seleziona + e poi Add custom MCP server. Chiamalo My AssetsFlow, incolla l’URL e scegli OAuth con Client ID Metadata Document (CIMD). Crea il plugin e selezionalo in una nuova chat. Se l’opzione manca, controlla i permessi dell’area di lavoro.",
-        "Completa l’accesso dall’assistente e approva il permesso di lettura in My AssetsFlow.",
-        "Torna in Impostazioni → Connessioni AI esterne per verificare il collegamento."
-      ],
-      "manualAction": "Crea un plugin",
-      "marketplaceAction": "Apri la scheda del plugin",
-      "marketplacePending": "In preparazione"
-    },
-    {
-      "title": "Claude web",
-      "assistantProvider": "claude",
-      "body": "Per Claude web, Anthropic indica Free (un connettore personalizzato), Pro, Max, Ultra, Team ed Enterprise. Negli spazi gestiti serve un proprietario o amministratore autorizzato.",
-      "links": [
-        [
-          "Claude web",
-          "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
-        ]
-      ],
-      "steps": [
-        "In Connectors, seleziona Add custom connector. Incolla l’URL, scegli OAuth e Claude’s OAuth client (CIMD), quindi collegati. Attiva My AssetsFlow dal menu + della chat. In un’area gestita potrebbe dover aggiungere il connettore un proprietario o amministratore.",
-        "Completa l’accesso dall’assistente e approva il permesso di lettura in My AssetsFlow.",
-        "Torna in Impostazioni → Connessioni AI esterne per verificare il collegamento."
-      ],
-      "manualAction": "Aggiungi un connettore personalizzato",
-      "marketplaceAction": "Apri nel catalogo dei connettori",
-      "marketplacePending": "In preparazione"
-    },
-    {
-      "title": "Mistral Vibe Work web",
-      "assistantProvider": "mistral",
-      "body": "Usa Mistral Vibe Work sul web all’indirizzo chat.mistral.ai. La documentazione MCP richiede un amministratore; per Free, Pro e Student il titolare lo è per impostazione predefinita.",
-      "links": [
-        [
-          "Mistral Vibe Work",
-          "https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors"
-        ]
-      ],
-      "steps": [
-        "In Connectors, scegli Add connector → Custom MCP Connector. Usa il nome MyAssetsFlow e incolla l’URL. Verifica che Vibe rilevi OAuth 2.1, collegati e seleziona Try now. Se l’aggiunta è limitata, chiedi all’amministratore dell’area.",
-        "Completa l’accesso dall’assistente e approva il permesso di lettura in My AssetsFlow.",
-        "Torna in Impostazioni → Connessioni AI esterne per verificare il collegamento."
-      ],
-      "manualAction": "Apri Vibe Work"
-    },
-    {
-      "title": "Codex CLI",
-      "assistantProvider": "codex",
-      "body": "Usa Codex CLI installato e autenticato con supporto Streamable HTTP e OAuth; possono applicarsi restrizioni aziendali MCP. L’accesso ai modelli richiede un account ChatGPT idoneo o fatturazione API supportata, separati dall’autorizzazione My AssetsFlow. OpenAI include Codex nei piani ChatGPT, anche Free e Go, con limiti diversi secondo il piano. L’accesso CLI è distinto dalla disponibilità di Codex Cloud.",
-      "notice": "Procedura incompleta: connessione al fornitore e screenshot in attesa di verifica.",
-      "links": [
-        [
-          "Codex CLI · My AssetsFlow",
-          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#codex-cli"
-        ],
-        [
-          "Codex CLI",
-          "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
-        ]
-      ],
-      "code": "codex mcp add myassetsflow --url \"MCP_ENDPOINT\"\ncodex mcp login myassetsflow\ncodex mcp list",
-      "codeCaption": "Modelli di comando: sostituisci MCP_ENDPOINT con l’endpoint fornito da My AssetsFlow.",
-      "steps": [
-        "Sostituisci MCP_ENDPOINT nei modelli di comando con l’endpoint fornito per il tuo account: non è un URL reale.",
-        "Rivedi il consenso nel browser e usa /mcp nella sessione CLI per controllare gli strumenti.",
-        "Se serve un client OAuth preregistrato, richiedi le istruzioni esatte senza indovinare l’ID.",
-        "Guida locale controllata sulla versione 0.169.0.",
-        "Accesso completo, risposte e screenshot restano incompleti; questa guida non configura connessioni."
-      ],
-      "cleanupCode": "codex mcp logout myassetsflow\ncodex mcp remove myassetsflow",
-      "cleanupCaption": "Disconnettere da Codex CLI"
     },
     {
       "title": "Risoluzione dei problemi",
@@ -140,68 +188,6 @@
     {
       "title": "Cosa resta escluso dal connettore",
       "body": "Il connettore legge campi strutturati autorizzati e attività associate. Esclude contenuti dei documenti, note private, posizione, numeri di serie, dettagli di polizze e registrazioni private di cura o pagamenti. Titoli e checklist possono comunque contenere dati personali: controllali prima di condividere. Creazione e modifica di beni o attività, importazioni di file e altre scritture sono previste. I dati inviati seguono le politiche del fornitore, incluse conservazione e addestramento. Disconnettere non cancella le conversazioni passate."
-    },
-    {
-      "title": "Riferimenti ufficiali",
-      "body": "Istruzioni dei fornitori controllate il 18 novembre 2026. Queste fonti documentano i requisiti, non una connessione My AssetsFlow riuscita. Le procedure restano incomplete finché i flussi DEV e gli screenshot sicuri non sono verificati.",
-      "links": [
-        [
-          "ChatGPT web",
-          "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
-        ],
-        [
-          "Claude web",
-          "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
-        ],
-        [
-          "Mistral Vibe Work",
-          "https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors"
-        ],
-        [
-          "Codex CLI",
-          "https://learn.chatgpt.com/docs/extend/mcp?surface=cli"
-        ],
-        [
-          "Codex",
-          "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan"
-        ]
-      ]
-    },
-    {
-      "title": "Assistenti da riga di comando",
-      "body": "Scegli il client per vedere i comandi o la configurazione. Dopo il consenso nel browser, attiva My AssetsFlow e chiedi un bene che hai condiviso.",
-      "links": [
-        [
-          "Codex CLI",
-          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#codex-cli"
-        ],
-        [
-          "Claude Code",
-          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#claude-code"
-        ],
-        [
-          "Cursor CLI",
-          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#cursor-cli"
-        ],
-        [
-          "GitHub Copilot CLI",
-          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#github-copilot-cli"
-        ],
-        [
-          "OpenCode",
-          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#opencode"
-        ]
-      ]
-    },
-    {
-      "title": "Assistente personalizzato",
-      "body": "L’assistente deve supportare MCP remoto tramite Streamable HTTP e OAuth nel browser. Inviaci il nome del client e la documentazione per verificare la compatibilità.",
-      "links": [
-        [
-          "Configurazione completa e risoluzione dei problemi",
-          "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md#custom-assistant"
-        ]
-      ]
     }
   ]
 }

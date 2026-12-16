@@ -672,6 +672,8 @@
     "agentNavDetail": "Analysez, préparez et examinez"
   },
   "aiStory": {
+    "webAssistants": "Assistants web",
+    "terminalAssistants": "Assistants en ligne de commande",
     "mapCaption": "De vos biens à votre assistant",
     "scope": "Vous choisissez le périmètre",
     "context": "Le contexte organisé de vos biens",

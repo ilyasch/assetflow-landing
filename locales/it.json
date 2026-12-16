@@ -672,6 +672,8 @@
     "agentNavDetail": "Approfondisci, prepara e rivedi"
   },
   "aiStory": {
+    "webAssistants": "Assistenti web",
+    "terminalAssistants": "Assistenti da riga di comando",
     "mapCaption": "Dai tuoi beni al tuo assistente",
     "scope": "Scegli tu cosa condividere",
     "context": "Il contesto dei beni, organizzato",

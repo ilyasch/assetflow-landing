@@ -12,10 +12,33 @@ LOCALES = ("en", "it", "de", "es", "fr", "ar")
 SITE = "https://myassetsflow.com"
 LANG_NAMES = {"en": "English", "it": "Italiano", "de": "Deutsch", "es": "Español", "fr": "Français", "ar": "العربية"}
 LISTING_LABEL = {"en": "Open the AssetFlow listing", "it": "Apri la scheda AssetFlow", "de": "AssetFlow-Eintrag öffnen", "es": "Abrir la ficha de AssetFlow", "fr": "Ouvrir la fiche AssetFlow", "ar": "افتح صفحة AssetFlow في الدليل"}
-
-
 LISTING_HOSTS = {"chatgpt": "chatgpt.com", "codex": "chatgpt.com", "claude": "claude.ai", "mistral": "chat.mistral.ai"}
 SETUP_DESTINATIONS = {"chatgpt": "https://chatgpt.com/plugins", "claude": "https://claude.ai/customize/connectors", "mistral": "https://chat.mistral.ai/work"}
+ASSISTANT_GUIDE = "connect-your-ai-assistant"
+MCP_URL = "https://mcp.myassetsflow.app/mcp"
+WEB_ASSISTANTS = ("chatgpt", "claude", "mistral")
+CLI_ASSISTANTS = ("codex-cli", "claude-code", "cursor-cli", "github-copilot-cli", "opencode")
+ASSISTANT_MARKS = {
+    "chatgpt": "chatgpt.svg", "claude": "claude.png", "mistral": "mistral.svg",
+    "codex-cli": "chatgpt.svg", "claude-code": "claude.png", "cursor-cli": "cursor.svg",
+    "github-copilot-cli": "copilot.svg", "opencode": "opencode.svg",
+}
+
+
+def cli_config(**fields):
+    return json.dumps({"mcpServers": {"my-assetsflow": fields}}, indent=2)
+
+
+CLI_SETUP = {
+    "codex-cli": (f"codex mcp add my-assetsflow --url {MCP_URL}\ncodex mcp login my-assetsflow",),
+    "claude-code": (f"claude mcp add --transport http --scope user my-assetsflow {MCP_URL}\nclaude mcp login my-assetsflow",),
+    "cursor-cli": (".cursor/mcp.json  ·  ~/.cursor/mcp.json", cli_config(url=MCP_URL),
+                   "cursor-agent mcp login my-assetsflow\ncursor-agent mcp list-tools my-assetsflow"),
+    "github-copilot-cli": (cli_config(type="http", url=MCP_URL,
+                                    tools=["list_assets", "get_asset", "list_tasks", "list_task_schedules"]),
+                           "/mcp auth my-assetsflow"),
+    "opencode": (f"opencode mcp add my-assetsflow --url {MCP_URL}\nopencode mcp auth my-assetsflow\nopencode mcp list",),
+}
 
 
 def verified_listings():
@@ -35,7 +58,7 @@ def verified_listings():
     return listings
 
 BREADCRUMBS = {"en": "Breadcrumb", "it": "Percorso", "de": "Brotkrumennavigation", "es": "Ruta de navegación", "fr": "Fil d’Ariane", "ar": "مسار التنقل"}
-SLUGS = ("add-an-asset", "organize-records", "plan-maintenance", "connect-your-ai-assistant")
+SLUGS = ("add-an-asset", "organize-records", "plan-maintenance", ASSISTANT_GUIDE)
 
 # Legacy guides retain their concise step format; richer guides use named sections.
 DATA = {
@@ -91,28 +114,22 @@ def sections(guide):
     return [step if isinstance(step, dict) else {"title": step[0], "body": step[1]} for step in guide[2]]
 
 
-def render_section(step, index):
-    parts = [f'<section id="step-{index+1}"><h2>{esc(step["title"])}</h2>']
+def render_section_content(step, provider=None):
+    parts = []
     if step.get("manualAction"):
-        destination = SETUP_DESTINATIONS[step["assistantProvider"]]
+        destination = SETUP_DESTINATIONS[provider]
         parts.append(f'<p><a class="btn btn-outline" href="{esc(destination)}">{esc(step["manualAction"])}</a></p>')
     if step.get("marketplaceAction"):
         label = esc(step["marketplaceAction"])
         if step.get("listing"):
-            parts.append(f'<p><a class="btn btn-outline" data-assistant-listing="{esc(step["assistantProvider"])}" href="{esc(step["listing"])}">{label}</a></p>')
+            parts.append(f'<p><a class="btn btn-outline" data-assistant-listing="{esc(provider)}" href="{esc(step["listing"])}">{label}</a></p>')
         else:
-            parts.append(f'<p class="guide-notice" data-marketplace-pending="{esc(step["assistantProvider"])}"><strong>{label}</strong> · {esc(step["marketplacePending"])}</p>')
-    if step.get("notice"):
-        parts.append(f'<p class="guide-notice">{esc(step["notice"])}</p>')
+            parts.append(f'<p class="guide-notice" data-marketplace-pending="{esc(provider)}"><strong>{label}</strong> · {esc(step["marketplacePending"])}</p>')
     parts.append(f'<p>{esc(step["body"])}</p>')
     if step.get("steps"):
         parts.append('<ol class="guide-steps">' + ''.join(f'<li>{esc(item)}</li>' for item in step["steps"]) + '</ol>')
-    if step.get("examples"):
-        parts.append('<ul class="guide-examples">' + ''.join(f'<li><q>{esc(example)}</q></li>' for example in step["examples"]) + '</ul>')
-    if step.get("code"):
-        parts.append(f'<p>{esc(step["codeCaption"])}</p><pre dir="ltr"><code>{esc(step["code"])}</code></pre>')
-    if step.get("cleanupCode"):
-        parts.append(f'<h3>{esc(step["cleanupCaption"])}</h3><pre dir="ltr"><code>{esc(step["cleanupCode"])}</code></pre>')
+    for snippet in CLI_SETUP.get(provider, ()):
+        parts.append(f'<pre dir="ltr" tabindex="0"><code>{esc(snippet)}</code></pre>')
     for shot in step.get("screenshots", []):
         # Only reviewed local screenshots belong in public content. No remote loads or DEV addresses.
         sources = shot["sources"]
@@ -123,8 +140,82 @@ def render_section(step, index):
     if step.get("links"):
         assert all(url.startswith("https://") for _, url in step["links"])
         parts.append('<ul class="guide-sources">' + ''.join(f'<li><a href="{esc(url)}">{esc(label)}</a></li>' for label,url in step["links"]) + '</ul>')
-    parts.append('</section>')
     return ''.join(parts)
+
+
+def render_section(step, index):
+    return f'<section id="step-{index+1}"><h2>{esc(step["title"])}</h2>{render_section_content(step)}</section>'
+
+
+def render_assistant_panel(provider, source, listings, listing_label):
+    step = {**source}
+    if listings.get(provider):
+        if step.get("marketplaceAction"):
+            step["listing"] = listings[provider]
+        else:
+            step["links"] = [[listing_label, listings[provider]], *step["links"]]
+    elif provider == "codex-cli" and listings.get("codex"):
+        step["links"] = [[listing_label, listings["codex"]], *step["links"]]
+    mark = ASSISTANT_MARKS.get(provider)
+    if mark:
+        identity = f'<img src="/assets/brands/{esc(mark)}" width="32" height="32" alt="" aria-hidden="true">'
+    else:
+        identity = '<span class="assistant-guide-custom-mark" aria-hidden="true">+</span>'
+    return (
+        f'<details class="assistant-guide-option" name="assistant-choice" data-assistant-choice="{esc(provider)}">'
+        f'<summary>{identity}<strong><bdi>{esc(step["title"])}</bdi></strong></summary>'
+        f'<div class="assistant-guide-detail">{render_section_content(step, provider)}</div></details>'
+    )
+
+
+def render_assistant_guide(guide, listings, locale, nav_label):
+    labels = guide["labels"]
+    jumps = (
+        ("choose-assistant", labels["choose"]),
+        ("try-connection", labels["verify"]),
+        ("connection-help", labels["help"]),
+    )
+    links = ''.join(f'<a href="#{target}">{esc(label)}</a>' for target, label in jumps)
+    quickstart = ''.join(f'<li><strong>{esc(step["title"])}</strong><p>{esc(step["body"])}</p></li>' for step in guide["quickStart"])
+    providers = guide["providers"]
+
+    def panel(provider):
+        return render_assistant_panel(provider, providers[provider], listings, LISTING_LABEL[locale])
+
+    def group(keys, title):
+        return f'<div class="assistant-guide-group"><h3>{esc(title)}</h3>{"".join(map(panel, keys))}</div>'
+
+    examples = guide["examples"]
+    queries = ''.join(f'<li><q>{esc(prompt)}</q></li>' for prompt in examples["prompts"])
+    help_sections = ''.join(
+        f'<details class="assistant-guide-option"><summary><strong>{esc(step["title"])}</strong></summary>'
+        f'<div class="assistant-guide-detail">{render_section_content(step)}</div></details>'
+        for step in guide["help"]
+    )
+    return f'''
+        <nav class="assistant-guide-jumps" aria-label="{esc(nav_label)}">{links}</nav>
+        <section class="assistant-guide-start" aria-labelledby="before-connecting">
+          <h2 id="before-connecting">{esc(labels["ready"])}</h2>
+          <ol>{quickstart}</ol>
+          <div class="assistant-guide-url"><strong>{esc(labels["url"])}</strong><code dir="ltr">{MCP_URL}</code></div>
+        </section>
+        <section id="choose-assistant" class="assistant-guide-section">
+          <h2>{esc(labels["choose"])}</h2>
+          <div class="assistant-guide-options">
+            {group(WEB_ASSISTANTS, labels["web"])}
+            {group(CLI_ASSISTANTS, labels["terminal"])}
+            {panel("custom-assistant")}
+          </div>
+        </section>
+        <section id="try-connection" class="assistant-guide-section assistant-guide-try">
+          <h2>{esc(labels["verify"])}</h2>
+          <p>{esc(examples["body"])}</p>
+          <ul>{queries}</ul>
+        </section>
+        <section id="connection-help" class="assistant-guide-section assistant-guide-help">
+          <h2>{esc(labels["help"])}</h2>
+          {help_sections}
+        </section>'''
 
 
 def render(locale, data):
@@ -132,13 +223,7 @@ def render(locale, data):
     catalog = json.loads((ROOT / "locales" / f"{locale}.json").read_text())
     extra = json.loads((ROOT / "content/guides" / f"{locale}.json").read_text())
     listings = verified_listings()
-    for section in extra["sections"]:
-        listing = listings.get(section.get("assistantProvider"))
-        if listing and section.get("marketplaceAction"):
-            section["listing"] = listing
-        elif listing:
-            section["links"] = [[LISTING_LABEL[locale], listing], *section.get("links", [])]
-    guides = data["guides"] + [[extra["title"], extra["description"], extra["sections"]]]
+    guides = data["guides"] + [[extra["title"], extra["description"], []]]
     rtl = locale == "ar"
     home = f"/{locale}/"
     links = "".join(f'<li><a href="/docs/{locale}/{slug}/">{esc(guide[0])}</a><p>{esc(guide[1])}</p></li>' for slug, guide in zip(SLUGS, guides))
@@ -149,7 +234,18 @@ def render(locale, data):
         return "".join(f'<link rel="alternate" hreflang="{other}" href="{SITE}/docs/{other}/{slug}">' for other in LANG_NAMES)
     pages = []
     for slug, guide in zip(SLUGS, guides):
-        pages.append((slug, f'''<!doctype html><html lang="{locale}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(guide[0])} | AssetFlow</title><meta name="description" content="{esc(guide[1])}"><link rel="canonical" href="{SITE}/docs/{locale}/{slug}/">{language_alternates(slug + "/")}<link rel="alternate" hreflang="x-default" href="{SITE}/docs/en/{slug}/"><meta property="og:type" content="article"><meta property="og:title" content="{esc(guide[0])}"><meta property="og:description" content="{esc(guide[1])}"><meta property="og:url" content="{SITE}/docs/{locale}/{slug}/"><link rel="stylesheet" href="/styles.css?v=10"><link rel="stylesheet" href="/blog.css?v=1"></head><body class="article-page product-guide"><a class="skip-link" href="#main">{esc(ui[8])}</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="{home}"><img class="brand-wordmark" src="/assets/assetflow-wordmark-217.webp" width="217" height="72" alt="AssetFlow"></a><a class="article-back" href="/docs/{locale}/">{esc(ui[3])}</a><a class="article-back" href="/blog/{locale}/">{esc(ui[6])}</a>{language_menu(slug + "/")}<a class="btn btn-primary" href="https://myassetsflow.app">{esc(ui[7])}</a></div></header><main id="main"><div class="wrap"><nav class="breadcrumbs" aria-label="{esc(BREADCRUMBS[locale])}"><a href="{home}">AssetFlow</a><span aria-hidden="true">/</span><a href="/docs/{locale}/">{esc(ui[0])}</a><span aria-hidden="true">/</span><span>{esc(guide[0])}</span></nav><header class="article-hero"><h1>{esc(guide[0])}</h1><p class="article-deck">{esc(guide[1])}</p><p class="article-status">AssetFlow {esc(ui[5])} · {esc(ui[9])}</p></header><div class="article-layout"><aside class="article-toc"><details open><summary>{esc(ui[4])}</summary><nav aria-label="{esc(ui[4])}"><ol>{''.join(f'<li><a href="#step-{i+1}">{esc(step["title"])}</a></li>' for i,step in enumerate(sections(guide)))}</ol></nav></details></aside><article class="article-body">{''.join(render_section(step, i) for i,step in enumerate(sections(guide)))}<nav class="article-related"><h2>{esc(ui[3])}</h2><ul>{''.join(f'<li><a href="/docs/{locale}/{other_slug}/">{esc(other[0])}</a></li>' for other_slug,other in zip(SLUGS,guides) if other[0] != guide[0])}</ul><a href="/docs/{locale}/">{esc(ui[3])}</a></nav></article></div></div></main><footer class="site-footer"><div class="wrap footer-inner"><p>© AssetFlow</p><p class="legal-links"><a href="/blog/{locale}/">{esc(ui[6])}</a></p></div></footer></body></html>'''))
+        assistant_page = slug == ASSISTANT_GUIDE
+        if assistant_page:
+            article = render_assistant_guide(extra, listings, locale, ui[4])
+            toc = ""
+            status = ""
+        else:
+            guide_sections = sections(guide)
+            article = "".join(render_section(step, i) for i, step in enumerate(guide_sections))
+            toc_links = "".join(f'<li><a href="#step-{i+1}">{esc(step["title"])}</a></li>' for i, step in enumerate(guide_sections))
+            toc = f'<aside class="article-toc"><details open><summary>{esc(ui[4])}</summary><nav aria-label="{esc(ui[4])}"><ol>{toc_links}</ol></nav></details></aside>'
+            status = f'<p class="article-status">AssetFlow {esc(ui[5])} · {esc(ui[9])}</p>'
+        pages.append((slug, f'''<!doctype html><html lang="{locale}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(guide[0])} | AssetFlow</title><meta name="description" content="{esc(guide[1])}"><link rel="canonical" href="{SITE}/docs/{locale}/{slug}/">{language_alternates(slug + "/")}<link rel="alternate" hreflang="x-default" href="{SITE}/docs/en/{slug}/"><meta property="og:type" content="article"><meta property="og:title" content="{esc(guide[0])}"><meta property="og:description" content="{esc(guide[1])}"><meta property="og:url" content="{SITE}/docs/{locale}/{slug}/"><link rel="stylesheet" href="/styles.css?v=10"><link rel="stylesheet" href="/blog.css?v=1"></head><body class="article-page product-guide{' assistant-guide' if assistant_page else ''}"><a class="skip-link" href="#main">{esc(ui[8])}</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="{home}"><img class="brand-wordmark" src="/assets/assetflow-wordmark-217.webp" width="217" height="72" alt="AssetFlow"></a><a class="article-back" href="/docs/{locale}/">{esc(ui[3])}</a><a class="article-back" href="/blog/{locale}/">{esc(ui[6])}</a>{language_menu(slug + "/")}<a class="btn btn-primary" href="https://myassetsflow.app">{esc(ui[7])}</a></div></header><main id="main"><div class="wrap"><nav class="breadcrumbs" aria-label="{esc(BREADCRUMBS[locale])}"><a href="{home}">AssetFlow</a><span aria-hidden="true">/</span><a href="/docs/{locale}/">{esc(ui[0])}</a><span aria-hidden="true">/</span><span>{esc(guide[0])}</span></nav><header class="article-hero"><h1>{esc(guide[0])}</h1><p class="article-deck">{esc(guide[1])}</p>{status}</header><div class="article-layout">{toc}<article class="article-body">{article}<nav class="article-related"><h2>{esc(ui[3])}</h2><ul>{''.join(f'<li><a href="/docs/{locale}/{other_slug}/">{esc(other[0])}</a></li>' for other_slug,other in zip(SLUGS,guides) if other[0] != guide[0])}</ul><a href="/docs/{locale}/">{esc(ui[3])}</a></nav></article></div></div></main><footer class="site-footer"><div class="wrap footer-inner"><p>© AssetFlow</p><p class="legal-links"><a href="/blog/{locale}/">{esc(ui[6])}</a></p></div></footer></body></html>'''))
     index = f'''<!doctype html><html lang="{locale}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(ui[0])} | AssetFlow</title><meta name="description" content="{esc(ui[1])}"><link rel="canonical" href="{SITE}/docs/{locale}/">{language_alternates()}<link rel="stylesheet" href="/styles.css?v=10"><link rel="stylesheet" href="/blog.css?v=1"></head><body class="article-page blog-index"><a class="skip-link" href="#main">{esc(ui[8])}</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="{home}"><img class="brand-wordmark" src="/assets/assetflow-wordmark-217.webp" width="217" height="72" alt="AssetFlow"></a><nav class="editorial-links" aria-label="{esc(catalog["site"]["navigation"])}"><a href="{home}">AssetFlow</a><a href="/blog/{locale}/">{esc(ui[6])}</a></nav>{language_menu()}<a class="btn btn-primary" href="https://myassetsflow.app">{esc(ui[7])}</a></div></header><main id="main"><section class="section blogs" aria-labelledby="docs-title"><div class="wrap"><div class="blog-section-intro"><h1 id="docs-title">{esc(ui[0])}</h1><p class="section-lead">{esc(ui[1])}</p></div><ol class="docs-list">{links}</ol></div></section></main><footer class="site-footer"><div class="wrap footer-inner"><p>© AssetFlow</p><p class="legal-links"><a href="/blog/{locale}/">{esc(ui[6])}</a></p></div></footer></body></html>'''
     return index, pages
 

@@ -672,6 +672,8 @@
     "agentNavDetail": "ابحث وحضّر وراجع"
   },
   "aiStory": {
+    "webAssistants": "مساعدو الويب",
+    "terminalAssistants": "مساعدو سطر الأوامر",
     "mapCaption": "من أصولك إلى مساعدك",
     "scope": "أنت تختار النطاق",
     "context": "سياق أصولك المنظّم",

@@ -233,8 +233,9 @@ Supply verified listings to the build using the public repository variable
 `MCP_VERIFIED_LISTING_URLS`. The guide links to the public plugin repository for
 CLI and custom assistant setup.
 Guide content lives in
-`content/guides/{en,it,de,es,fr,ar}.json`; `scripts/build-docs.py` renders named
-sections, ordered steps, examples, source links, code and responsive screenshots.
+`content/guides/{en,it,de,es,fr,ar}.json`. `scripts/build-docs.py` renders a short
+setup overview, expandable instructions for each assistant, example prompts, and
+help with sharing or disconnecting. The assistant chooser works without JavaScript.
 Existing concise guides retain their current format. Provider UI labels stay in
 their original language so people can find the exact controls.
 

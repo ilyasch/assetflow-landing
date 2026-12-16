@@ -175,13 +175,18 @@ for loc in LOCALES:
 # Rich connector guides must remain complete, localized static documents.
 listing_urls = json.loads(os.environ.get("MCP_VERIFIED_LISTING_URLS", "").strip() or "{}")
 cli_guides = {"codex-cli", "claude-code", "cursor-cli", "github-copilot-cli", "opencode", "custom-assistant"}
+assistant_choices = {"chatgpt", "claude", "mistral"} | cli_guides
 plugin_guide = "https://github.com/ilyasch/assetflow-plugin/blob/main/docs/install.md"
 for loc in LOCALES:
     path = SITE / f'docs/{loc}/connect-your-ai-assistant/index.html'
     page = pages[path]
     source = path.read_text()
     content = json.loads((ROOT / f'content/guides/{loc}.json').read_text())
-    assert len(content['sections'][3]['examples']) == 3, f'Missing prompts: {loc}'
+    assistant_panels = [a for t, a in page.nodes if t == 'details' and 'data-assistant-choice' in a]
+    assert {a['data-assistant-choice'] for a in assistant_panels} == assistant_choices, f'Missing setup options: {loc}'
+    assert len(assistant_panels) == len(assistant_choices), f'Duplicate setup options: {loc}'
+    assert all(a.get('name') == 'assistant-choice' and 'open' not in a for a in assistant_panels), f'Assistant instructions must open on demand: {loc}'
+    assert {'choose-assistant', 'try-connection', 'connection-help'} <= page.ids, f'Missing guide jump links: {loc}'
     assert {a['href'].split('#')[1] for t, a in page.nodes if t == 'a' and a.get('href', '').startswith(f'{plugin_guide}#')} >= cli_guides
     for provider, manual in (("chatgpt", "https://chatgpt.com/plugins"), ("claude", "https://claude.ai/customize/connectors")):
         assert any(t == 'a' and a.get('href') == manual for t, a in page.nodes), f'Missing manual {provider} setup: {loc}'
@@ -199,15 +204,16 @@ for loc in LOCALES:
     for other in LOCALES:
         assert any(t == 'a' and a.get('href') == f'/docs/{other}/connect-your-ai-assistant/' and a.get('hreflang') == other for t,a in page.nodes), f'Wrong equivalent language link: {loc}/{other}'
     assert not re.search(r'https?://[^\s<>"\']*(?:localhost|mcp-dev|run\.app|dev\.myassetsflow)', source), f'Non-production connection value: {loc}'
-    for section in content['sections']:
+    for section in content['help']:
         assert section['title'] and section['body']
         for shot in section.get('screenshots', []):
             assert shot['alt'] and shot['caption'] and shot['uiLanguage']
             assert len(shot['sources']) >= 2 and shot['width'] > 0 and shot['height'] > 0
             for variant in shot['sources']:
                 assert (ROOT / variant['src'].lstrip('/')).is_file(), f'Missing source screenshot: {variant}'
-    screenshots = [a for t,a in page.nodes if t == 'img' and a.get('class') != 'brand-wordmark']
-    assert screenshots and all(a.get('alt') and a.get('srcset') and a.get('sizes') and a.get('loading') == 'lazy' for a in screenshots), f'Incomplete responsive screenshots: {loc}'
+    screenshots = [a for t,a in page.nodes if t == 'img' and a.get('loading') == 'lazy']
+    assert len(screenshots) == sum(len(section.get('screenshots', [])) for section in content['help']), f'Missing screenshots: {loc}'
+    assert screenshots and all(a.get('alt') and a.get('srcset') and a.get('sizes') for a in screenshots), f'Incomplete responsive screenshots: {loc}'
 for loc in LOCALES:
     path = SITE / loc / 'index.html'
     page = pages[path]
@@ -217,6 +223,7 @@ for loc in LOCALES:
     assert any(t == 'html' and a.get('lang') == loc and a.get('dir') == ('rtl' if loc == 'ar' else 'ltr') for t,a in page.nodes)
     ai = pages[SITE / f'ai/{loc}/index.html']
     assert {'flow-ai', 'preferred-ai', 'ai-security', 'ai-agentic'} <= ai.ids
+    assert {a['data-assistant-logo'] for t, a in ai.nodes if t == 'img' and 'data-assistant-logo' in a} == assistant_choices - {'custom-assistant'}, f'Missing local provider marks: {loc}'
     assert sum(t == 'a' and 'ai-nav-card' in a.get('class', '').split() for t,a in ai.nodes) == 4, f'Missing AI navigation cards: {loc}'
     assert [a['href'] for t, a in ai.nodes if t == 'a' and a.get('data-doc-article') == 'connect-your-ai-assistant'] == [f'/docs/{loc}/connect-your-ai-assistant/'], f'Missing localized AI setup guide: {loc}'
     for key in ('lead', 'securityTitle', 'agentTitle', 'approvalBody', 'readBody'):
@@ -244,9 +251,8 @@ for loc in LOCALES:
 for loc in LOCALES:
     ai = pages[SITE / f'ai/{loc}/index.html']
     source = (SITE / f'ai/{loc}/index.html').read_text()
-    for mark in ('chatgpt.', 'claude.', 'mcp.', 'mistral.'):
+    for mark in ('chatgpt.', 'claude.', 'mcp.', 'mistral.', 'cursor.', 'copilot.', 'opencode.'):
         assert any(t == 'img' and mark in a.get('src', '') for t,a in ai.nodes), f'Missing official logo {mark}: {loc}'
-    assert sum(t == 'div' and 'ai-provider-card' in a.get('class', '').split() for t,a in ai.nodes) == 5, f'Missing AI tool examples: {loc}'
     assert any(t == 'figure' and a.get('class') == 'ai-control-panel' for t,a in ai.nodes)
     assert any(t == 'figure' and a.get('class') == 'ai-workflow-story' for t,a in ai.nodes)
     assert source.count('class="ai-access-row') == 3, f'Missing sharing illustration: {loc}'

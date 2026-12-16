@@ -672,6 +672,8 @@
     "agentNavDetail": "Investigate, prepare and review"
   },
   "aiStory": {
+    "webAssistants": "Web assistants",
+    "terminalAssistants": "Command-line assistants",
     "mapCaption": "From your assets to your assistant",
     "scope": "You choose the scope",
     "context": "Organized asset context",

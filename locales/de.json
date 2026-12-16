@@ -672,6 +672,8 @@
     "agentNavDetail": "Untersuchen, vorbereiten, prüfen"
   },
   "aiStory": {
+    "webAssistants": "Web-Assistenten",
+    "terminalAssistants": "Kommandozeilen-Assistenten",
     "mapCaption": "Von deinen Assets zu deinem Assistenten",
     "scope": "Du wählst den Umfang",
     "context": "Geordneter Assetkontext",
