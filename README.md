@@ -227,10 +227,15 @@ The dedicated `/ai/{locale}/` page brings together Flow AI, connections to
 external assistants, concrete security controls and reviewable agentic work.
 The homepage header, mobile menu and footer link to it; the two full AI sections
 are rendered only on that page. Connector messaging is in present tense.
-The setup guide remains a deferred draft with no AI-page setup link.
-Rich guide draft content lives in
-`content/guides/{en,it,de,es,fr,ar}.json`; `scripts/build-docs.py` renders named
-sections, ordered steps, examples, source links, code and responsive screenshots.
+The AI page links to the localized assistant setup guide. Manual setup stays
+available while the ChatGPT and Claude marketplace listings are in progress.
+Supply verified listings to the build using the public repository variable
+`MCP_VERIFIED_LISTING_URLS`. The guide links to the public plugin repository for
+CLI and custom assistant setup.
+Guide content lives in
+`content/guides/{en,it,de,es,fr,ar}.json`. `scripts/build-docs.py` renders a short
+setup overview, expandable instructions for each assistant, example prompts, and
+help with sharing or disconnecting. The assistant chooser works without JavaScript.
 Existing concise guides retain their current format. Provider UI labels stay in
 their original language so people can find the exact controls.
 
@@ -265,4 +270,4 @@ The AI page now includes three visual explanations: original provider/protocol
 marks, an illustrative sharing boundary and a sample question-to-review workflow.
 All illustration labels are localized. Brand sources are recorded in
 `assets/brands/SOURCES.md`; these assets are bundled and content-addressed, with
-no browser calls to provider websites. The setup guide remains deferred.
+no browser calls to provider websites to load brand assets.

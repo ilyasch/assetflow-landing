@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Package public site
+        env:
+          MCP_VERIFIED_LISTING_URLS: ${{ vars.MCP_VERIFIED_LISTING_URLS }}
         run: bash scripts/package-site.sh
       - uses: actions/upload-artifact@v4
         with:

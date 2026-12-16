@@ -623,6 +623,7 @@
     "scroll": "Wähle eine Edition, um ihre Details zu sehen."
   },
   "preferredAI": {
+    "guide": "Deinen KI-Assistenten verbinden",
     "title": "Deine bevorzugte KI. Deine Assets, geordnet.",
     "lead": "Nutze weiterhin deine Assistenten und Agenten, während My AssetsFlow deine Assetinformationen ordnet. Verbinde einen Assistenten wie ChatGPT oder Claude mit den Assets, die du auswählst.",
     "assets": "Deine geordneten Assets",
@@ -671,6 +672,8 @@
     "agentNavDetail": "Untersuchen, vorbereiten, prüfen"
   },
   "aiStory": {
+    "webAssistants": "Web-Assistenten",
+    "terminalAssistants": "Kommandozeilen-Assistenten",
     "mapCaption": "Von deinen Assets zu deinem Assistenten",
     "scope": "Du wählst den Umfang",
     "context": "Geordneter Assetkontext",

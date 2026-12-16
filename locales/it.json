@@ -623,6 +623,7 @@
     "scroll": "Scegli un’edizione per esplorarne i dettagli."
   },
   "preferredAI": {
+    "guide": "Collega il tuo assistente AI",
     "title": "La tua AI preferita. I tuoi beni, organizzati.",
     "lead": "Continua a usare i tuoi assistenti e agenti mentre My AssetsFlow organizza le informazioni sui tuoi beni. Collega un assistente come ChatGPT o Claude ai beni che scegli.",
     "assets": "I tuoi beni organizzati",
@@ -671,6 +672,8 @@
     "agentNavDetail": "Approfondisci, prepara e rivedi"
   },
   "aiStory": {
+    "webAssistants": "Assistenti web",
+    "terminalAssistants": "Assistenti da riga di comando",
     "mapCaption": "Dai tuoi beni al tuo assistente",
     "scope": "Scegli tu cosa condividere",
     "context": "Il contesto dei beni, organizzato",

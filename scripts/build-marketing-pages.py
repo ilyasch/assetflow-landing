@@ -115,6 +115,7 @@ def shell(content, footer, dialog, locale, page):
     title = catalog["seo"][title_key]
     description = catalog["seo"][description_key]
     route = f"/{page}/{locale}/"
+    content = content.replace('href="/docs/en/', f'href="/docs/{locale}/')
     footer = footer.replace('href="#product"', f'href="/?lang={locale}#product"')
     footer = footer.replace('href="#how-it-works"', f'href="/?lang={locale}#how-it-works"')
     for linked_page in ("ai", "explore", "pricing", "solutions", "docs", "blog"):
