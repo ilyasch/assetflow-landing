@@ -39,6 +39,7 @@ test("sends a retry with the same key and a safe visitor reply link", async (t) 
     assert.equal(options.redirect, "manual");
     assert.ok(options.signal instanceof AbortSignal);
     const headers = new Headers(options.headers);
+    assert.equal(headers.get("user-agent"), "AssetFlow-Landing/1.0");
     assert.equal(headers.get("x-api-key"), env.RELOOP_API_KEY);
     assert.equal(headers.has("authorization"), false);
     assert.equal(headers.get("idempotency-key"), key);

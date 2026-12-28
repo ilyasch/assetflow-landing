@@ -87,6 +87,8 @@ export async function onRequestPost({ request, env }) {
       // Never forward the key on redirects. Older Pages runtimes reject "error".
       redirect: "manual",
       headers: {
+        // Reloop requires a User-Agent and Workers fetch does not supply one.
+        "User-Agent": "AssetFlow-Landing/1.0",
         "x-api-key": apiKey,
         "Content-Type": "application/json",
         "Idempotency-Key": idempotencyKey,
