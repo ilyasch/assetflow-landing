@@ -56,7 +56,9 @@ export async function onRequestPost({ request, env }) {
   const edition = typeof body.edition === "string" ? body.edition.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const message = typeof body.message === "string" ? body.message.trim() : "";
-  if (!EDITIONS.has(edition) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message || message.length > 4000) {
+  const validEmail = email.length <= 254 && !/[\u0000-\u001f\u007f\ud800-\udfff]/u.test(email)
+    && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email);
+  if (!EDITIONS.has(edition) || !validEmail || !message || message.length > 4000) {
     return json({ error: "invalid fields" }, 400);
   }
 
@@ -68,25 +70,30 @@ export async function onRequestPost({ request, env }) {
   attempts.set(ip, recent);
   if (attempts.size > 500) attempts.delete(attempts.keys().next().value);
 
-  if (!env.RESEND_API_KEY) return json({ error: "email service unavailable" }, 503);
+  const apiKey = env.RELOOP_API_KEY?.trim();
+  if (!apiKey) return json({ error: "email service unavailable" }, 503);
 
+  // Reloop restricts Reply-To to related domains. Keep external visitors
+  // reachable without putting their addresses in a provider header.
+  const replyLink = "mailto:" + encodeURIComponent(email).replace("%40", "@");
   const text = `Edition: ${edition}\nReply to: ${email}\n\n${message}`;
-  const html = `<p><strong>Edition:</strong> ${escapeHtml(edition)}</p><p><strong>Reply to:</strong> ${escapeHtml(email)}</p><p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`;
+  const html = `<p><strong>Edition:</strong> ${escapeHtml(edition)}</p><p><strong>Reply to:</strong> <a href="${escapeHtml(replyLink)}">${escapeHtml(email)}</a></p><p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`;
   const requestedKey = request.headers.get("Idempotency-Key") || "";
   const idempotencyKey = /^[a-f0-9-]{36}$/i.test(requestedKey) ? requestedKey : crypto.randomUUID();
   let response;
   try {
-    response = await fetch("https://api.resend.com/emails", {
+    response = await fetch("https://reloop.sh/api/mail/v1/send", {
       method: "POST",
+      // Never forward the key on redirects. Older Pages runtimes reject "error".
+      redirect: "manual",
       headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "x-api-key": apiKey,
         "Content-Type": "application/json",
         "Idempotency-Key": idempotencyKey,
       },
       body: JSON.stringify({
-        from: env.RESEND_FROM || DEFAULT_FROM,
+        from: env.RELOOP_FROM?.trim() || DEFAULT_FROM,
         to: [DESTINATION],
-        reply_to: email,
         subject: `AssetFlow ${edition} enquiry`,
         text,
         html,
@@ -95,9 +102,14 @@ export async function onRequestPost({ request, env }) {
     });
   } catch { return json({ error: "email send failed" }, 502); }
 
-  if (!response.ok) return json({ error: "email send failed" }, 502);
+  if (response.status !== 200) return json({ error: "email send failed" }, 502);
   const result = await response.json().catch(() => null);
-  if (!result?.id) return json({ error: "email send failed" }, 502);
+  if (result?.success !== true || typeof result.id !== "string" || !result.id.trim() ||
+      typeof result.messageId !== "string" || !result.messageId.trim() ||
+      typeof result.timestamp !== "string" || !Number.isFinite(Date.parse(result.timestamp)) ||
+      !["sent", "delivered", "queued", "accepted"].includes(result.status)) {
+    return json({ error: "email send failed" }, 502);
+  }
   return json({ ok: true });
 }
 

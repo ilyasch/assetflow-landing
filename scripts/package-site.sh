@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+node --test tests/contact.test.mjs
+
 # Upload public files only, never the repository root or deployment credentials.
 mkdir -p dist
 cp index.html styles.css blog.css main.js dist/

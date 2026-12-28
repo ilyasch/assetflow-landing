@@ -508,7 +508,9 @@
     function open(trigger) {
       lastTrigger = trigger;
       var general = trigger.hasAttribute("data-general-contact");
-      edition.value = general ? "General" : (trigger.dataset.edition || "");
+      var nextEdition = general ? "General" : (trigger.dataset.edition || "");
+      if (edition.value !== nextEdition) idempotencyKey = null;
+      edition.value = nextEdition;
       title.dataset.i18n = general ? "contact.generalTitle" : "contact.title";
       title.textContent = contactText(title.dataset.i18n, general ? "Contact AssetFlow" : "Ask about an edition");
       status.textContent = "";

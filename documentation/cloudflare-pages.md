@@ -1,7 +1,7 @@
 # Cloudflare Pages deployment
 
-The landing site is currently served by GitHub Pages. This repository prepares
-a separate Cloudflare Pages Direct Upload deployment; DNS cutover is not done.
+The landing site uses Cloudflare Pages Direct Upload. The production branch
+is `main`.
 
 ## One-time setup
 
@@ -31,18 +31,29 @@ application build step.
 
 The localized contact form posts to the `/api/contact` Pages Function. It
 supports general questions and edition enquiries.
-The Function validates the same-origin JSON submission and sends it through
-Resend to `contact@myassetsflow.com`, with the visitor's address as `Reply-To`.
-The existing Email Routing rule forwards that received message to its
-configured destination. Resend's API key is only read by the Function and must
-be configured as the encrypted Pages secret `RESEND_API_KEY`; never expose it
-in browser JavaScript. The default sender is
-`AssetFlow <contact@myassetsflow.com>`, on the verified production Resend
-domain. The app's authentication mail continues to use its separate
-`auth.myassetsflow.app` domain. Optionally set the plain-text
-Pages variable `RESEND_FROM` to another sender on a verified Resend domain.
-If Resend is unavailable or not configured, the form provides a prefilled
-`mailto:` fallback.
+The Function validates same-origin JSON and sends through the
+[Reloop mail API](https://reloop.sh/docs/api/mail/post-api-mail-v1send) to
+`contact@myassetsflow.com`. It keeps the visitor's address in the text and
+provides a clickable email link in the HTML because Reloop restricts
+cross-domain `Reply-To`. Use that link to reply to a visitor.
+
+Before deploying from `main`:
+
+1. Verify the sending domain and confirm that the contact mailbox or its
+   forwarding rule receives messages. Preserve incoming mail routing.
+2. In Cloudflare Workers & Pages → `assetflow-landing` → Settings →
+   Variables and Secrets → Production, add `RELOOP_API_KEY` as an encrypted
+   secret. Use a separate landing key restricted to `contact@myassetsflow.com`.
+   Keep the app's Auth, invitation and deletion keys separate. Do not put
+   this key in GitHub build variables or browser code.
+3. The default sender is `AssetFlow <contact@myassetsflow.com>`. Set the
+   optional Pages variable `RELOOP_FROM` only for a different verified sender
+   with a matching key. The recipient stays fixed.
+4. Run `bash scripts/package-site.sh` to check the form and package the
+   site. After deployment, confirm one controlled enquiry reaches the inbox
+   and the link addresses the visitor. A successful response means API
+   acceptance. Missing configuration or an unconfirmed send leaves the
+   visitor the existing prefilled email fallback.
 
 ## Verify before moving DNS
 
