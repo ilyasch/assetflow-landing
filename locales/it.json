@@ -374,6 +374,8 @@
     "sending": "Invio in corso…",
     "success": "Grazie. Il messaggio è stato inviato.",
     "error": "Non è stato possibile inviare il messaggio. Riprova o usa il link email qui sotto.",
+    "verify": "Completa la verifica di sicurezza o usa il link email qui sotto.",
+    "limited": "Il modulo ha raggiunto il limite di invii. Usa il link email qui sotto per inviare il messaggio.",
     "openEmail": "Se l'invio non riesce, apri un'email precompilata."
   },
   "security": {

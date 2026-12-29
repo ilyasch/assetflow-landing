@@ -43,17 +43,75 @@ Before deploying from `main`:
    forwarding rule receives messages. Preserve incoming mail routing.
 2. In Cloudflare Workers & Pages → `assetflow-landing` → Settings →
    Variables and Secrets → Production, add `RELOOP_API_KEY` as an encrypted
-   secret. Use a separate landing key restricted to `contact@myassetsflow.com`.
+   secret. Use a separate landing sending key scoped to `myassetsflow.com`.
    Keep the app's Auth, invitation and deletion keys separate. Do not put
    this key in GitHub build variables or browser code.
 3. The default sender is `AssetFlow <contact@myassetsflow.com>`. Set the
    optional Pages variable `RELOOP_FROM` only for a different verified sender
    with a matching key. The recipient stays fixed.
-4. Run `bash scripts/package-site.sh` to check the form and package the
+4. Configure the [contact protections](#contact-protections) below before
+   promoting this version.
+5. Run `bash scripts/package-site.sh` to check the form and package the
    site. After deployment, confirm one controlled enquiry reaches the inbox
    and the link addresses the visitor. A successful response means API
    acceptance. Missing configuration or an unconfirmed send leaves the
    visitor the existing prefilled email fallback.
+
+### Contact protections
+
+The public form uses the same quota for all topics, locales, host aliases and
+Pages instances. The landing domain's inbound MX records stay with Cloudflare
+Email Routing. Keep Reloop receiving off for this domain.
+
+1. Configure a Cloudflare rate limiting rule for the contact endpoint on the
+   landing zone. Block an IP for 10 seconds after 5 requests in 10 seconds.
+   Match `/api/contact` and `/api/contact/` and exclude the configuration route.
+   The edge rule absorbs bursts. The shared counter enforces the send limits.
+2. Create a dedicated managed Turnstile widget for the landing hostnames.
+   Store its public key as `TURNSTILE_SITE_KEY`, its secret as an encrypted
+   `TURNSTILE_SECRET`, and `TURNSTILE_HOSTNAMES` as
+   `myassetsflow.com,www.myassetsflow.com` in the production Pages settings.
+   The browser loads only the public key from `GET /api/contact-config`.
+   The function checks Siteverify success, the exact request hostname in this
+   allowlist and the `contact` action. A preview must have separate bindings
+   and credentials if mail is enabled there.
+3. From a reviewed checkout deploy the private SQLite-backed Durable Object
+   with `wrangler deploy --config quota-worker/wrangler.jsonc` in the landing
+   account. This Worker has no public route and needs no mail key. In Pages
+   production bindings, bind `CONTACT_QUOTA` to the `ContactQuota` class in
+   `assetflow-landing-contact-quota`. Preserve the class, namespace and
+   `landing-contact` object name across releases. Replacing them resets limits.
+4. Inventory older production and preview deployment URLs, including
+   `*.pages.dev` aliases. Any accessible build with the previous handler and
+   a valid sending credential can bypass the shared counter. Restrict access
+   to those deployments and verify the restriction before cutover. Staging
+   a fresh landing-only key leaves the old key usable until revoked. Get
+   explicit approval for any access policy or credential changes.
+5. Deploy the Pages function and frontend together after setting the bindings.
+   A Pages redeployment activates binding changes. The workflow deploys Pages
+   only. Deploy compatible changes to the counter before a dependent Pages change.
+   If using a fresh key, revoke the old key after verifying delivery. Keep
+   deployment access restricted until old credentials are unusable.
+
+The object serializes verified reservations. It allows three per IP in a
+rolling 15 minutes, 20 total in 24 hours and 300 in 31 days. Replays of the
+same Turnstile proof are rejected. The short window stores a random salt,
+salted IP tags and proof digests. The longer windows store only timestamps.
+Alarms prune expired data when idle. Each attempt reserves capacity before
+the outbound request, including retries and ambiguous failures. The email
+idempotency key is reused on unchanged retries.
+
+Verify the configuration endpoint exposes only the site key. An otherwise
+valid request without a token must fail before contacting Reloop. Exercise
+concurrency only against local emulated services. For a live check, use a
+single authorized synthetic enquiry and confirm forwarding as well as API
+acceptance. On a quota rejection, missing verification or service outage,
+confirm that the prefilled direct email link remains available.
+
+To pause delivery, remove the landing mail key from production bindings and
+redeploy with the protected handler. Keep the forwarding rule active. Retain
+the counter and its history across rollback. Do not serve the unprotected
+handler with a live key.
 
 ## Verify before moving DNS
 

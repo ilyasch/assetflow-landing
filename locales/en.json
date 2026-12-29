@@ -374,6 +374,8 @@
     "sending": "Sending…",
     "success": "Thanks. Your message was sent.",
     "error": "We couldn’t send your message. Please try again or use the email link below.",
+    "verify": "Complete the security check or use the email link below.",
+    "limited": "The form has reached its limit. Use the email link below to send your message.",
     "openEmail": "If sending fails, open a prefilled email draft."
   },
   "security": {

@@ -505,6 +505,97 @@
     function contactText(key, fallbackText) {
       return valueAt(cache[document.documentElement.lang] || cache.en || {}, key) || fallbackText;
     }
+    var widget;
+    var token = "";
+    var generation = 0;
+    var loadingScript;
+    var sending = false;
+    function contactStatus(key, fallback, state) {
+      status.dataset.i18n = key;
+      status.textContent = contactText(key, fallback);
+      status.dataset.state = state;
+    }
+    function clearStatus() {
+      status.textContent = "";
+      delete status.dataset.i18n;
+      status.removeAttribute("data-state");
+      mailtoLink.hidden = true;
+    }
+    function draft() {
+      var subject = "AssetFlow " + edition.value.trim() + " enquiry";
+      var body = "Edition: " + edition.value.trim() + "\nReply to: " + form.elements.email.value.trim() + "\n\n" + form.elements.message.value.trim();
+      mailtoLink.href = "mailto:contact@myassetsflow.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    }
+    function needsVerification() {
+      contactStatus("contact.verify", "Complete the security check or use the email link below.", "error");
+      draft();
+      mailtoLink.hidden = false;
+    }
+    function turnstileScript() {
+      if (window.turnstile) return Promise.resolve();
+      if (!loadingScript) {
+        loadingScript = new Promise(function (resolve, reject) {
+          var script = document.createElement("script");
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.async = true;
+          var timer = setTimeout(failed, 10000);
+          function failed() {
+            clearTimeout(timer);
+            script.remove();
+            loadingScript = null;
+            reject(new Error("verification unavailable"));
+          }
+          script.onerror = failed;
+          script.onload = function () {
+            clearTimeout(timer);
+            if (window.turnstile) resolve();
+            else failed();
+          };
+          document.head.appendChild(script);
+        });
+      }
+      return loadingScript;
+    }
+    function clearWidget() {
+      generation++;
+      token = "";
+      if (widget !== undefined) window.turnstile.remove(widget);
+      widget = undefined;
+    }
+    async function prepareVerification() {
+      clearWidget();
+      var current = generation;
+      function unavailable() {
+        if (current !== generation) return;
+        token = "";
+        if (!sending && !status.dataset.state) needsVerification();
+      }
+      try {
+        var config = await fetch("/api/contact-config", { signal: AbortSignal.timeout(6000) });
+        if (!config.ok) throw new Error("unavailable");
+        var sitekey = (await config.json()).sitekey;
+        if (!sitekey || current !== generation) return unavailable();
+        await turnstileScript();
+        if (current !== generation || !dialog.open) return;
+        widget = window.turnstile.render("#contact-turnstile", {
+          sitekey: sitekey,
+          action: "contact",
+          language: document.documentElement.lang || "auto",
+          size: dialog.clientWidth < 360 ? "compact" : "flexible",
+          "response-field": false,
+          callback: function (value) {
+            if (current !== generation) return;
+            token = value;
+            if (status.dataset.i18n === "contact.verify") clearStatus();
+          },
+          "error-callback": unavailable,
+          "expired-callback": unavailable,
+          "timeout-callback": unavailable,
+        });
+      } catch {
+        unavailable();
+      }
+    }
     function open(trigger) {
       lastTrigger = trigger;
       var general = trigger.hasAttribute("data-general-contact");
@@ -513,12 +604,10 @@
       edition.value = nextEdition;
       title.dataset.i18n = general ? "contact.generalTitle" : "contact.title";
       title.textContent = contactText(title.dataset.i18n, general ? "Contact AssetFlow" : "Ask about an edition");
-      status.textContent = "";
-      mailtoLink.hidden = true;
-      delete status.dataset.i18n;
-      status.removeAttribute("data-state");
+      clearStatus();
       dialog.showModal();
       edition.focus();
+      if (!sending) prepareVerification();
     }
     document.querySelectorAll("[data-contact-open]").forEach(function (trigger) {
       trigger.addEventListener("click", function () {
@@ -539,52 +628,71 @@
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener("close", function () {
+      clearWidget();
       if (lastTrigger) lastTrigger.focus();
     });
-    form.addEventListener("input", function () { idempotencyKey = null; });
-    form.addEventListener("change", function () { idempotencyKey = null; });
-    form.addEventListener("submit", function (event) {
+    function updateDraft() {
+      idempotencyKey = null;
+      if (status.dataset.state === "sending" || status.dataset.state === "success") clearStatus();
+      if (!mailtoLink.hidden) draft();
+    }
+    form.addEventListener("input", updateDraft);
+    form.addEventListener("change", updateDraft);
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      if (sending || !form.reportValidity()) return;
+      if (!token) {
+        needsVerification();
+        if (widget === undefined) prepareVerification();
+        return;
+      }
       if (!idempotencyKey) idempotencyKey = crypto.randomUUID();
-      var subject = "AssetFlow " + edition.value.trim() + " enquiry";
-      var body = "Edition: " + edition.value.trim() + "\nReply to: " + form.elements.email.value.trim() + "\n\n" + form.elements.message.value.trim();
-      mailtoLink.href = "mailto:contact@myassetsflow.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      var sentKey = idempotencyKey;
+      var sentGeneration = generation;
+      function currentDraft() {
+        return dialog.open && sentGeneration === generation && sentKey === idempotencyKey;
+      }
       var values = {
         edition: edition.value.trim(),
         email: form.elements.email.value.trim(),
         message: form.elements.message.value.trim(),
         website: form.elements.website.value,
+        turnstileToken: token,
       };
+      token = "";
+      sending = true;
       submit.disabled = true;
-      status.dataset.i18n = "contact.sending";
-      status.textContent = contactText("contact.sending", "Sending…");
-      status.dataset.state = "sending";
+      contactStatus("contact.sending", "Sending…", "sending");
       mailtoLink.hidden = true;
-      fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
-        body: JSON.stringify(values),
-      }).then(function (response) {
-        if (!response.ok) throw new Error("send failed");
-        status.dataset.i18n = "contact.success";
-        status.textContent = contactText("contact.success", "Thanks. Your message was sent.");
-        status.dataset.state = "success";
+      var response;
+      try {
+        response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": sentKey },
+          body: JSON.stringify(values),
+          signal: AbortSignal.timeout(23000),
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error("send failed");
+        if (!currentDraft()) return;
+        contactStatus("contact.success", "Thanks. Your message was sent.", "success");
         form.reset();
         edition.value = values.edition;
         idempotencyKey = null;
         mailtoLink.hidden = true;
-      }).catch(function () {
-        var subject = "AssetFlow " + values.edition + " enquiry";
-        var body = "Edition: " + values.edition + "\nReply to: " + values.email + "\n\n" + values.message;
-        mailtoLink.href = "mailto:contact@myassetsflow.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-        status.dataset.i18n = "contact.error";
-        status.textContent = contactText("contact.error", "We couldn’t send your message. Please try again or use the email link below.");
-        status.dataset.state = "error";
+      } catch {
+        if (!currentDraft()) return;
+        if (response && response.status === 429) {
+          contactStatus("contact.limited", "The form has reached its limit. Use the email link below to send your message.", "error");
+        } else {
+          contactStatus("contact.error", "We couldn’t send your message. Please try again or use the email link below.", "error");
+        }
+        draft();
         mailtoLink.hidden = false;
-      }).finally(function () {
+      } finally {
+        sending = false;
         submit.disabled = false;
-      });
+        if (dialog.open) prepareVerification();
+      }
     });
   }
 

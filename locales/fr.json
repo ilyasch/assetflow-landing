@@ -374,6 +374,8 @@
     "sending": "Envoi en cours…",
     "success": "Merci. Votre message a été envoyé.",
     "error": "Nous n'avons pas pu envoyer votre message. Réessayez ou utilisez le lien e-mail ci-dessous.",
+    "verify": "Terminez la vérification de sécurité ou utilisez le lien ci-dessous pour envoyer un e-mail.",
+    "limited": "La limite d’envoi du formulaire est atteinte. Utilisez le lien ci-dessous pour envoyer votre message par e-mail.",
     "openEmail": "En cas d'échec, ouvrez un brouillon d'e-mail prérempli."
   },
   "security": {
