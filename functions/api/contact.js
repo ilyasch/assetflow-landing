@@ -1,7 +1,8 @@
+import { authorizeContact } from "../../lib/contact-protection.js";
+
 const DESTINATION = "contact@myassetsflow.com";
 const DEFAULT_FROM = "AssetFlow <contact@myassetsflow.com>";
 const EDITIONS = new Set(["General", "Business", "Fleet", "Hospitality"]);
-const attempts = new Map();
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -25,7 +26,7 @@ async function readJson(request) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 8192) {
+    if (size > 24576) {
       await reader.cancel();
       throw new RangeError("body too large");
     }
@@ -62,16 +63,11 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "invalid fields" }, 400);
   }
 
-  const now = Date.now();
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  const recent = (attempts.get(ip) || []).filter((time) => now - time < 15 * 60 * 1000);
-  if (recent.length >= 5) return json({ error: "rate limited" }, 429);
-  recent.push(now);
-  attempts.set(ip, recent);
-  if (attempts.size > 500) attempts.delete(attempts.keys().next().value);
-
-  const apiKey = env.RELOOP_API_KEY?.trim();
-  if (!apiKey) return json({ error: "email service unavailable" }, 503);
+  const decision = await authorizeContact(env, url.hostname, request.headers.get("CF-Connecting-IP"), body.turnstileToken);
+  if (decision === 403) return json({ error: "verification failed" }, 403);
+  if (decision === 429) return json({ error: "rate limited" }, 429);
+  if (decision !== 200) return json({ error: "email service unavailable" }, 503);
+  const apiKey = env.RELOOP_API_KEY.trim();
 
   // Reloop restricts Reply-To to related domains. Keep external visitors
   // reachable without putting their addresses in a provider header.

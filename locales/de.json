@@ -374,6 +374,8 @@
     "sending": "Wird gesendet…",
     "success": "Danke. Deine Nachricht wurde gesendet.",
     "error": "Deine Nachricht konnte nicht gesendet werden. Versuche es erneut oder nutze den E-Mail-Link unten.",
+    "verify": "Schließe die Sicherheitsprüfung ab oder nutze den E-Mail-Link unten.",
+    "limited": "Das Formular hat sein Sendelimit erreicht. Sende deine Nachricht über den E-Mail-Link unten.",
     "openEmail": "Falls der Versand fehlschlägt, öffne einen vorausgefüllten E-Mail-Entwurf."
   },
   "security": {

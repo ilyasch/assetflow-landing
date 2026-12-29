@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { onRequest } from "../functions/api/contact.js";
 
+import { configuredEnv, mockMail } from "./contact-fixtures.mjs";
+
 const origin = "https://landing.example";
-const env = { RELOOP_API_KEY: "synthetic-landing-key" };
+let env;
+test.beforeEach(() => { env = configuredEnv(); });
 const visitor = { edition: "Fleet", email: "pat+test@example.org", message: "Hello <team>\nمرحبا" };
 const receipt = {
   success: true, id: "eml_test", status: "sent", messageId: "test@example.org",
@@ -20,13 +23,13 @@ function submit({ fields = visitor, bindings = env, ip = crypto.randomUUID(), so
         Origin: source, "CF-Connecting-IP": ip, "Content-Type": "application/json",
         "Idempotency-Key": key,
       },
-      body: JSON.stringify(fields),
+      body: JSON.stringify({ ...fields, turnstileToken: crypto.randomUUID() }),
     }),
   });
 }
 
 test("sends a retry with the same key and a safe visitor reply link", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => Response.json(receipt));
+  const send = mockMail(t, async () => Response.json(receipt));
   for (let attempt = 0; attempt < 2; attempt++) {
     const response = await submit();
     assert.equal(response.status, 200);
@@ -55,7 +58,7 @@ test("sends a retry with the same key and a safe visitor reply link", async (t) 
 });
 
 test("uses the configured sender and keeps the recipient fixed", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => Response.json(receipt));
+  const send = mockMail(t, async () => Response.json(receipt));
   const sender = "forms@example.org";
   const response = await submit({
     bindings: { ...env, RELOOP_FROM: sender },
@@ -68,8 +71,8 @@ test("uses the configured sender and keeps the recipient fixed", async (t) => {
 });
 
 test("invalid or unconfigured submissions never send mail", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => Response.json(receipt));
-  for (const bindings of [{}, { RELOOP_API_KEY: "   " }]) {
+  const send = mockMail(t, async () => Response.json(receipt));
+  for (const bindings of [{}, { ...env, RELOOP_API_KEY: "   " }]) {
     assert.equal((await submit({ bindings })).status, 503);
   }
   assert.equal((await submit({ source: "https://unrelated.example" })).status, 403);
@@ -93,19 +96,19 @@ test("outages, quota and invalid receipts trigger the email fallback without lea
     () => Response.json({ ...receipt, timestamp: "invalid" }),
     () => Response.json({ ...receipt, messageId: null }),
   ]) {
-    const send = t.mock.method(globalThis, "fetch", reply);
+    const send = mockMail(t, reply);
     const response = await submit();
     assert.equal(response.status, 502);
     assert.deepEqual(await response.json(), { error: "email send failed" });
     assert.equal(send.mock.callCount(), 1);
-    send.mock.restore();
+    t.mock.restoreAll();
   }
 });
 
-test("the sixth attempt from one visitor is rate limited before contacting Reloop", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => Response.json(receipt));
+test("the fourth attempt from one visitor is rate limited before contacting Reloop", async (t) => {
+  const send = mockMail(t, async () => Response.json(receipt));
   const ip = "192.0.2.1";
-  for (let attempt = 0; attempt < 5; attempt++) assert.equal((await submit({ ip })).status, 200);
+  for (let attempt = 0; attempt < 3; attempt++) assert.equal((await submit({ ip })).status, 200);
   assert.equal((await submit({ ip })).status, 429);
-  assert.equal(send.mock.callCount(), 5);
+  assert.equal(send.mock.callCount(), 3);
 });

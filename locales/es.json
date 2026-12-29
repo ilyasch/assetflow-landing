@@ -374,6 +374,8 @@
     "sending": "Enviando…",
     "success": "Gracias. Tu mensaje se ha enviado.",
     "error": "No se pudo enviar el mensaje. Inténtalo de nuevo o usa el enlace de correo de abajo.",
+    "verify": "Completa la verificación de seguridad o usa el enlace de correo de abajo.",
+    "limited": "El formulario ha alcanzado el límite de envíos. Usa el enlace de abajo para enviar tu mensaje por correo.",
     "openEmail": "Si falla el envío, abre un borrador de correo."
   },
   "security": {
